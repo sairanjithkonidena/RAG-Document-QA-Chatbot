@@ -4,6 +4,7 @@ import os
 
 # PDF file location
 pdf_path = os.path.join(
+    "data",
     "documents",
      "Tutorialpdf.pdf"
 )
@@ -43,7 +44,7 @@ from langchain_chroma import Chroma
 vectorstore = Chroma.from_texts(
     texts=chunks,
     collection_name="rag_documents",
-    persist_directory="./chroma_db"
+    persist_directory=os.path.join("data", "chroma_db")
 )
 
 print("\nChunks successfully stored in ChromaDB!")

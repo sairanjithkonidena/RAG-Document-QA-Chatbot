@@ -1,13 +1,14 @@
 
 import streamlit as st
 import uuid
+from pathlib import Path
 
 from pypdf import PdfReader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from rank_bm25 import BM25Okapi
-from answer_generator import generate_answer
+from src.rag_project.answer_generator import generate_answer
 
 
 # ---------------- STREAMLIT PAGE ----------------
@@ -114,7 +115,7 @@ if uploaded_files:
                 metadatas=all_metadatas,
                 embedding=embeddings,
                 collection_name=collection_name,
-                persist_directory="./chroma_db"
+                persist_directory=str(Path(__file__).parent / "data" / "chroma_db")
             )
 
             # Create BM25 keyword search
