@@ -8,12 +8,34 @@ from google import genai
 
 load_dotenv()
 
-api_key = os.getenv("GOOGLE_API_KEY")
+client = None
 
-if not api_key:
-    raise ValueError("Google API key not found!")
 
-client = genai.Client(api_key=api_key)
+def _get_client():
+    """Create the Gemini client using local or hosted secret storage."""
+    global client
+
+    if client is not None:
+        return client
+
+    api_key = os.getenv("GOOGLE_API_KEY")
+
+    if not api_key:
+        try:
+            import streamlit as st
+
+            api_key = st.secrets.get("GOOGLE_API_KEY")
+        except (FileNotFoundError, KeyError):
+            api_key = None
+
+    if not api_key:
+        raise ValueError(
+            "Google API key is not configured. Set GOOGLE_API_KEY in the "
+            "environment or in Streamlit secrets."
+        )
+
+    client = genai.Client(api_key=api_key)
+    return client
 
 MODELS = [
     "gemini-3.5-flash-lite",
@@ -25,6 +47,11 @@ def generate_answer(question, retrieved_chunks):
 
     if not retrieved_chunks:
         return "The uploaded document does not contain this information."
+
+    try:
+        gemini_client = _get_client()
+    except ValueError as error:
+        return str(error)
 
     context = "\n\n".join(
         chunk.page_content for chunk in retrieved_chunks
@@ -56,7 +83,7 @@ Answer:
             try:
                 print(f"Trying model: {model}")
 
-                response = client.models.generate_content(
+                response = gemini_client.models.generate_content(
                     model=model,
                     contents=prompt
                 )

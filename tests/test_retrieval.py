@@ -1,11 +1,11 @@
 
 from langchain_chroma import Chroma
-from answer_generator import generate_answer
+from src.rag_project.answer_generator import generate_answer
 
 # Connect to ChromaDB
 vectorstore = Chroma(
     collection_name="rag_documents",
-    persist_directory="./chroma_db"
+    persist_directory="data/chroma_db"
 )
 
 # User question
