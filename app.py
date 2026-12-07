@@ -1,7 +1,6 @@
 
 import streamlit as st
 import uuid
-from pathlib import Path
 
 from pypdf import PdfReader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -114,8 +113,7 @@ if uploaded_files:
                 texts=all_chunks,
                 metadatas=all_metadatas,
                 embedding=embeddings,
-                collection_name=collection_name,
-                persist_directory=str(Path(__file__).parent / "data" / "chroma_db")
+                collection_name=collection_name
             )
 
             # Create BM25 keyword search

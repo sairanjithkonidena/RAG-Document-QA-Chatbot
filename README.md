@@ -10,7 +10,7 @@ src/rag_project/        Reusable RAG code
 scripts/                Developer utilities
 tests/                  Manual checks and retrieval test scripts
 data/documents/         Local PDF samples (ignored by Git)
-data/chroma_db/         Generated Chroma index (ignored by Git)
+data/chroma_db/         Local index for manual scripts only (ignored by Git)
 ```
 
 ## Run locally
@@ -20,7 +20,7 @@ data/chroma_db/         Generated Chroma index (ignored by Git)
 3. Copy `.env.example` to `.env` and add your Google API key.
 4. Start the app from the project root with `streamlit run app.py`.
 
-The app accepts PDFs through the upload control. Uploaded content is held in the local Chroma index under `data/chroma_db/`.
+The app accepts PDFs through the upload control. Uploaded text, its Chroma index, and chat history stay in Streamlit session memory; the app does not write them to the repository or a persistent Chroma folder. They are lost when the session or app restarts.
 
 ## Deploy on Streamlit Community Cloud
 
@@ -32,7 +32,7 @@ The app accepts PDFs through the upload control. Uploaded content is held in the
    GOOGLE_API_KEY = "your_real_api_key"
    ```
 
-The app reads the key from Streamlit secrets in the cloud and from `.env` locally. Uploaded PDFs and the Chroma index are local to the running app instance; users may need to upload their PDFs again after a restart or redeploy.
+The app reads the key from Streamlit secrets in the cloud and from `.env` locally. Retrieved document text is sent to the Gemini API to generate answers. Do not use sensitive documents with Gemini's unpaid service; review the [Gemini API data terms](https://ai.google.dev/gemini-api/terms) for the applicable handling rules. Set the app's visibility to private in Streamlit settings if only invited users should access it.
 
 ## Developer utilities
 
